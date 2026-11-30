@@ -18,19 +18,19 @@ import java.util.UUID;
 
 /** 【担当】清川 */
 /** すべての画面と画面遷移を管理するメインウィンドウです。 */
-/** あ */
+/** Jframeを継承して、アプリ全体のウィンドウ枠を表すAppFrameクラスを定義する */
 class AppFrame extends JFrame {
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private final CardLayout cards = new CardLayout();
-    private final JPanel cardPanel = new JPanel(cards);
-    private final DataStore store = new DataStore();
-    private List<Travel> travels = new ArrayList<>();
-    private Travel selectedTravel;
-    private Schedule selectedSchedule;
-    private HomePanel homePanel;
-    private ScheduleListPanel scheduleListPanel;
-    private DiaryPanel diaryPanel;
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd"); /** 年月日(yyy-MM-dd)の文字列変換や、文字列からの日付の読み取りを行う書式ルールを定義する */
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"); /** 上の行の日時版。年月日と時分を扱う書式ルールを定義する */
+    private final CardLayout cards = new CardLayout(); /** 複数の画面をカードのように切り替えて表示するためのレイアウト管理部品を用意する */
+    private final JPanel cardPanel = new JPanel(cards); /** 実際に画面パーツを載せるパネル(JPanel)を作成し、CardLayoutで切り替えられるように設定する */
+    private final DataStore store = new DataStore(); /** 旅行や日記などのデータを保存・読み込みするためのデータ管理部品を作成する */
+    private List<Travel> travels = new ArrayList<>(); /** 登録された旅行データ(Travel)を順番に保持するリスト(ArrayList)を空の状態で用意する */
+    private Travel selectedTravel; /** ユーザーが現在選択している旅行データを一時的に記憶する変数を宣言する */
+    private Schedule selectedSchedule; /** ユーザーが現在選択しているスケジュールデータを一時的に記憶する変数を宣言する */
+    private HomePanel homePanel; /** ホーム画面(旅行一覧)を表すパネル部品を保持する変数を宣言する */
+    private ScheduleListPanel scheduleListPanel; /** 旅のしおり(スケジュール一覧)画面を表すパネル部品を保持する変数を宣言する */
+    private DiaryPanel diaryPanel; /** 写真日記画面を表すパネル部品を保持する変数を宣言する */
 
     AppFrame() {
         super("旅行写真日記アプリ");
