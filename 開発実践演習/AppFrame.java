@@ -18,6 +18,7 @@ import java.util.UUID;
 
 /** 【担当】清川 */
 /** すべての画面と画面遷移を管理するメインウィンドウです。 */
+/** あ */
 class AppFrame extends JFrame {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
