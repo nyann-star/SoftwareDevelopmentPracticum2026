@@ -1,0 +1,249 @@
+package travel_diary;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+
+/** すべての画面と画面遷移を管理するメインウィンドウです。 */
+class AppFrame extends JFrame {
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private final CardLayout cards = new CardLayout();
+    private final JPanel cardPanel = new JPanel(cards);
+    private final DataStore store = new DataStore();
+    private List<Travel> travels = new ArrayList<>();
+    private Travel selectedTravel;
+    private Schedule selectedSchedule;
+    private HomePanel homePanel;
+    private ScheduleListPanel scheduleListPanel;
+    private DiaryPanel diaryPanel;
+
+    AppFrame() {
+        super("旅行写真日記アプリ");
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        setSize(900, 650);
+        setMinimumSize(new Dimension(720, 520));
+        setLocationRelativeTo(null);
+        try { travels = store.load(); }
+        catch (IOException e) { showError("保存データを読み込めませんでした。", e); }
+        addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent e) {
+                if (diaryPanel != null && diaryPanel.isChanged() && !diaryPanel.confirmLeave()) return;
+                dispose();
+            }
+        });
+        showHome();
+        setContentPane(cardPanel);
+    }
+
+    /** 共通見出しを持つ画面部品を作ります。 */
+    private JPanel page(String title) {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(new EmptyBorder(16, 16, 16, 16));
+        JLabel label = new JLabel(title);
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 22f));
+        p.add(label, BorderLayout.NORTH);
+        return p;
+    }
+
+    private JButton button(String text, Runnable action) {
+        JButton b = new JButton(text);
+        b.addActionListener(e -> action.run());
+        return b;
+    }
+
+    private void replace(String name, JPanel panel) {
+        for (Component c : cardPanel.getComponents()) cardPanel.remove(c);
+        cardPanel.add(panel, name);
+        cards.show(cardPanel, name);
+        cardPanel.revalidate(); cardPanel.repaint();
+    }
+
+    void showHome() { homePanel = new HomePanel(); replace("home", homePanel); }
+    void showSchedules(Travel travel) { selectedTravel = travel; scheduleListPanel = new ScheduleListPanel(); replace("schedules", scheduleListPanel); }
+    void showDiary(Schedule schedule) { selectedSchedule = schedule; diaryPanel = new DiaryPanel(); replace("diary", diaryPanel); }
+
+    private void saveAll() {
+        try { store.save(travels); }
+        catch (IOException e) { showError("データを保存できませんでした。", e); }
+    }
+
+    private void showError(String message, Exception e) {
+        JOptionPane.showMessageDialog(this, message + "\n" + e.getMessage(), "エラー", JOptionPane.ERROR_MESSAGE);
+    }
+
+    /** W-010 ホーム画面です。 */
+    private class HomePanel extends JPanel {
+        HomePanel() {
+            setLayout(new BorderLayout(10, 10)); setBorder(new EmptyBorder(16,16,16,16));
+            JLabel title = new JLabel("旅行一覧"); title.setFont(title.getFont().deriveFont(Font.BOLD, 22f)); add(title, BorderLayout.NORTH);
+            JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
+            if (travels.isEmpty()) list.add(new JLabel("旅行がまだありません。右下の「＋ 新規旅行」から作成してください。"));
+            travels.stream().sorted(Comparator.comparing(t -> t.startDate)).forEach(t -> {
+                JButton row = new JButton("<html><b>" + html(t.name) + "</b><br>" + t.startDate + " ～ " + t.endDate + "</html>");
+                row.setHorizontalAlignment(SwingConstants.LEFT); row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+                row.addActionListener(e -> showSchedules(t)); list.add(row); list.add(Box.createVerticalStrut(6));
+            });
+            add(new JScrollPane(list), BorderLayout.CENTER);
+            JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bottom.add(button("＋ 新規旅行", this::createTravel)); add(bottom, BorderLayout.SOUTH);
+        }
+
+        /** W-011 入力ダイアログです。 */
+        private void createTravel() {
+            JTextField name = new JTextField();
+            JTextField start = new JTextField(LocalDate.now().format(DATE));
+            JTextField end = new JTextField(LocalDate.now().format(DATE));
+            JPanel form = form(new String[]{"旅行名", "開始日 (yyyy-MM-dd)", "終了日 (yyyy-MM-dd)"}, new JComponent[]{name,start,end});
+            if (JOptionPane.showConfirmDialog(AppFrame.this, form, "新規旅行", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+            try {
+                LocalDate s = LocalDate.parse(start.getText().trim(), DATE);
+                LocalDate en = LocalDate.parse(end.getText().trim(), DATE);
+                if (name.getText().isBlank()) throw new IllegalArgumentException("旅行名を入力してください。");
+                if (en.isBefore(s)) throw new IllegalArgumentException("終了日は開始日以降にしてください。");
+                travels.add(new Travel(UUID.randomUUID().toString(), name.getText().trim(), s, en));
+                saveAll(); showHome();
+            } catch (DateTimeParseException ex) { JOptionPane.showMessageDialog(AppFrame.this, "日付は yyyy-MM-dd 形式で入力してください。"); }
+              catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(AppFrame.this, ex.getMessage()); }
+        }
+    }
+
+    /** W-020 旅のしおり画面です。 */
+    private class ScheduleListPanel extends JPanel {
+        ScheduleListPanel() {
+            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));
+            JLabel title = new JLabel(selectedTravel.name + " － 旅のしおり"); title.setFont(title.getFont().deriveFont(Font.BOLD,22f)); add(title, BorderLayout.NORTH);
+            JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
+            List<Schedule> sorted = new ArrayList<>(selectedTravel.schedules);
+            sorted.sort(Comparator.comparing(s -> s.dateTime));
+            LocalDate previous = null;
+            for (Schedule s : sorted) {
+                if (!s.dateTime.toLocalDate().equals(previous)) {
+                    JLabel day = new JLabel(s.dateTime.toLocalDate().toString()); day.setFont(day.getFont().deriveFont(Font.BOLD,17f));
+                    day.setBorder(new EmptyBorder(12,2,5,2)); list.add(day); previous = s.dateTime.toLocalDate();
+                }
+                JButton row = new JButton("<html><b>" + s.dateTime.toLocalTime() + "　" + html(s.title) + "</b><br>場所: " + html(s.place) + "　　＞</html>");
+                row.setHorizontalAlignment(SwingConstants.LEFT); row.setMaximumSize(new Dimension(Integer.MAX_VALUE,58));
+                row.addActionListener(e -> showDiary(s)); list.add(row); list.add(Box.createVerticalStrut(5));
+            }
+            if (sorted.isEmpty()) list.add(new JLabel("スケジュールがありません。"));
+            add(new JScrollPane(list), BorderLayout.CENTER);
+            JPanel bottom = new JPanel(new BorderLayout()); bottom.add(button("戻る", AppFrame.this::showHome), BorderLayout.WEST);
+            bottom.add(button("＋ スケジュール追加", this::createSchedule), BorderLayout.EAST); add(bottom, BorderLayout.SOUTH);
+        }
+
+        /** W-021 新規スケジュール入力ダイアログです。 */
+        private void createSchedule() {
+            JTextField title = new JTextField();
+            JTextField dateTime = new JTextField(selectedTravel.startDate + " 09:00");
+            JTextField place = new JTextField();
+            JPanel f = form(new String[]{"題名", "日時 (yyyy-MM-dd HH:mm)", "場所"}, new JComponent[]{title,dateTime,place});
+            if (JOptionPane.showConfirmDialog(AppFrame.this, f, "新規スケジュール", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+            try {
+                if (title.getText().isBlank()) throw new IllegalArgumentException("題名を入力してください。");
+                LocalDateTime dt = LocalDateTime.parse(dateTime.getText().trim(), DATE_TIME);
+                if (dt.toLocalDate().isBefore(selectedTravel.startDate) || dt.toLocalDate().isAfter(selectedTravel.endDate))
+                    throw new IllegalArgumentException("日時は旅行期間内にしてください。");
+                selectedTravel.schedules.add(new Schedule(UUID.randomUUID().toString(), title.getText().trim(), dt, place.getText().trim()));
+                saveAll(); showSchedules(selectedTravel);
+            } catch (DateTimeParseException ex) { JOptionPane.showMessageDialog(AppFrame.this, "日時は yyyy-MM-dd HH:mm 形式で入力してください。"); }
+              catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(AppFrame.this, ex.getMessage()); }
+        }
+    }
+
+    /** W-030 写真日記画面です。 */
+    private class DiaryPanel extends JPanel {
+        private final JLabel imageLabel = new JLabel("写真なし", SwingConstants.CENTER);
+        private final JTextArea textArea = new JTextArea();
+        private String workingImage;
+        private final String originalText;
+        private final String originalImage;
+
+        DiaryPanel() {
+            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));
+            originalText = selectedSchedule.diary.text; originalImage = selectedSchedule.diary.imageFileName; workingImage = originalImage;
+            JPanel top = new JPanel(new BorderLayout());
+            top.add(button("戻る", this::goBack), BorderLayout.WEST);
+            JLabel title = new JLabel(selectedSchedule.title, SwingConstants.CENTER); title.setFont(title.getFont().deriveFont(Font.BOLD,20f)); top.add(title, BorderLayout.CENTER);
+            top.add(button("保存", this::saveDiary), BorderLayout.EAST); add(top, BorderLayout.NORTH);
+            imageLabel.setPreferredSize(new Dimension(420,300)); imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY)); refreshImage();
+            JPanel photo = new JPanel(new BorderLayout(5,5)); photo.add(imageLabel, BorderLayout.CENTER);
+            JPanel imageButtons = new JPanel(); imageButtons.add(button("＋ 写真を選択", this::chooseImage)); imageButtons.add(button("× 写真を削除", this::removeImage)); photo.add(imageButtons, BorderLayout.SOUTH);
+            textArea.setText(originalText); textArea.setLineWrap(true); textArea.setWrapStyleWord(true); textArea.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+            textArea.setBorder(new EmptyBorder(8,8,8,8));
+            JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, photo, new JScrollPane(textArea)); split.setResizeWeight(0.52); add(split, BorderLayout.CENTER);
+            add(new JLabel(selectedSchedule.dateTime.format(DATE_TIME) + "　場所: " + selectedSchedule.place), BorderLayout.SOUTH);
+        }
+
+        boolean isChanged() { return !textArea.getText().equals(originalText) || !workingImage.equals(originalImage); }
+
+        /** W-031 写真がある場合は変更確認を表示します。 */
+        private void chooseImage() {
+            if (!workingImage.isBlank() && JOptionPane.showConfirmDialog(AppFrame.this,
+                    "現在の写真を新しい写真に変更しますか？", "写真変更確認", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            JFileChooser chooser = new JFileChooser();
+            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("画像ファイル", "jpg", "jpeg", "png", "gif"));
+            if (chooser.showOpenDialog(AppFrame.this) == JFileChooser.APPROVE_OPTION) {
+                File file = chooser.getSelectedFile();
+                try { workingImage = store.copyImage(file.toPath()); refreshImage(); }
+                catch (IOException e) { showError("画像をコピーできませんでした。", e); }
+            }
+        }
+
+        private void removeImage() { workingImage = ""; refreshImage(); }
+
+        private void refreshImage() {
+            if (workingImage.isBlank() || !java.nio.file.Files.exists(store.imagePath(workingImage))) {
+                imageLabel.setIcon(null); imageLabel.setText("写真なし"); return;
+            }
+            ImageIcon icon = new ImageIcon(store.imagePath(workingImage).toString());
+            Image scaled = scale(icon.getImage(), 420, 300);
+            imageLabel.setText(""); imageLabel.setIcon(new ImageIcon(scaled));
+        }
+
+        private Image scale(Image image, int maxW, int maxH) {
+            int w = image.getWidth(null), h = image.getHeight(null);
+            if (w <= 0 || h <= 0) return image;
+            double ratio = Math.min((double)maxW / w, (double)maxH / h);
+            return image.getScaledInstance(Math.max(1,(int)(w*ratio)), Math.max(1,(int)(h*ratio)), Image.SCALE_SMOOTH);
+        }
+
+        private void saveDiary() {
+            selectedSchedule.diary.text = textArea.getText(); selectedSchedule.diary.imageFileName = workingImage;
+            saveAll(); JOptionPane.showMessageDialog(AppFrame.this, "写真日記を保存しました。"); showSchedules(selectedTravel);
+        }
+
+        /** W-032 未保存変更がある場合の保存確認です。 */
+        boolean confirmLeave() {
+            int answer = JOptionPane.showConfirmDialog(AppFrame.this, "変更内容を保存しますか？", "変更内容保存確認",
+                    JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (answer == JOptionPane.CANCEL_OPTION || answer == JOptionPane.CLOSED_OPTION) return false;
+            if (answer == JOptionPane.YES_OPTION) {
+                selectedSchedule.diary.text = textArea.getText(); selectedSchedule.diary.imageFileName = workingImage; saveAll();
+            }
+            return true;
+        }
+
+        private void goBack() { if (!isChanged() || confirmLeave()) showSchedules(selectedTravel); }
+    }
+
+    private JPanel form(String[] labels, JComponent[] fields) {
+        JPanel p = new JPanel(new GridLayout(labels.length, 2, 8, 8));
+        for (int i=0; i<labels.length; i++) { p.add(new JLabel(labels[i])); p.add(fields[i]); }
+        p.setPreferredSize(new Dimension(480, labels.length * 42)); return p;
+    }
+
+    /** HTML表示で記号がタグとして解釈されることを防ぎます。 */
+    private String html(String s) { return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"); }
+}
