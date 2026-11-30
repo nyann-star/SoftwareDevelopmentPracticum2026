@@ -103,7 +103,7 @@ class AppFrame extends JFrame {
         /**【担当】清川 ここまで */
 
         
-
+        /**【担当】林 */
         /** W-011 入力ダイアログです。 */
         private void createTravel() {
             JTextField name = new JTextField();
@@ -173,6 +173,8 @@ class AppFrame extends JFrame {
         private String workingImage;
         private final String originalText;
         private final String originalImage;
+    /** 【担当】林 ここまで */
+    
 
         DiaryPanel() {
             setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));
