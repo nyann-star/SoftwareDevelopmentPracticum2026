@@ -175,7 +175,7 @@ class AppFrame extends JFrame {
         private final String originalImage;
     /** 【担当】林 ここまで */
     
-
+    /**【担当】森田*/
         DiaryPanel() {
             setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));
             originalText = selectedSchedule.diary.text; originalImage = selectedSchedule.diary.imageFileName; workingImage = originalImage;
