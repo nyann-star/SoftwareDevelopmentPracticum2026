@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+/** 【担当】清川 */
 /** すべての画面と画面遷移を管理するメインウィンドウです。 */
 class AppFrame extends JFrame {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -99,6 +100,9 @@ class AppFrame extends JFrame {
             add(new JScrollPane(list), BorderLayout.CENTER);
             JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bottom.add(button("＋ 新規旅行", this::createTravel)); add(bottom, BorderLayout.SOUTH);
         }
+        /**【担当】清川 ここまで */
+
+        
 
         /** W-011 入力ダイアログです。 */
         private void createTravel() {
