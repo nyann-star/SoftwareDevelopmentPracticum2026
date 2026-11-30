@@ -1,18 +1,41 @@
-## Getting Started
+# 旅行写真日記アプリ
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+設計書に基づく、Java Swing製のローカル完結型デスクトップアプリです。外部ライブラリ、サーバー、データベースは使用しません。
 
-## Folder Structure
+## 必要環境
+- JDK 17以上
+- Windows / macOS / Linux
 
-The workspace contains two folders by default, where:
+## コンパイルと起動
+プロジェクトフォルダ `TravelPhotoDiaryApp` で次を実行してください。
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+### Windows PowerShell
+```powershell
+javac -encoding UTF-8 -d out src/travel_diary/*.java
+java -cp out travel_diary.Main
+```
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+### macOS / Linux
+```bash
+mkdir -p out
+javac -encoding UTF-8 -d out src/travel_diary/*.java
+java -cp out travel_diary.Main
+```
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+## 操作
+1. ホーム右下の「＋ 新規旅行」で旅行名と期間を登録します。
+2. 旅行を選び、「＋ スケジュール追加」で予定を登録します。
+3. 予定を選び、写真と文章を追加して保存します。
+4. 写真日記を未保存のまま戻ると、保存確認が表示されます。
 
-## Dependency Management
+## 保存場所
+ユーザーのホームフォルダ直下の `TravelPhotoDiaryData` に保存します。
+- `data.txt`: 旅行、予定、日記文章、画像ファイル名
+- `images/`: アプリに取り込んだ画像のコピー
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+## ファイル構成
+- `Main.java`: 起動処理
+- `Model.java`: Travel、Schedule、Diary
+- `DataStore.java`: テキスト・画像保存
+- `AppFrame.java`: 全画面と画面遷移
+- `補足仕様.md`: 設計書から補足した事項
