@@ -69,11 +69,12 @@ class AppFrame extends JFrame {
         return b;    /**  設定が完了したボタン部品を呼び出し元に返す */
     }
 
+    /** 画面切り替え用の土台（cardPanel）の中身を入れ替えて、新しい画面を表示するメソッド */
     private void replace(String name, JPanel panel) {
-        for (Component c : cardPanel.getComponents()) cardPanel.remove(c);
-        cardPanel.add(panel, name);
-        cards.show(cardPanel, name);
-        cardPanel.revalidate(); cardPanel.repaint();
+        for (Component c : cardPanel.getComponents()) cardPanel.remove(c);    /** 土台パネルに現在載っている古い画面部品をすべて取り除く */
+        cardPanel.add(panel, name);    /** 新しく表示する画面（panel）に識別用の名前（name）を付けて土台パネルに追加する */
+        cards.show(cardPanel, name);    /** CardLayoutの機能で、指定した名前の画面を画面上に表示する */
+        cardPanel.revalidate(); cardPanel.repaint();    /** 画面のレイアウト（配置・サイズ）を再計算し、見た目を最新の状態に再描画する */
     }
 
     void showHome() { homePanel = new HomePanel(); replace("home", homePanel); }
