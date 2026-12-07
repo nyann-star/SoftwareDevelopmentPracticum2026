@@ -77,17 +77,22 @@ class AppFrame extends JFrame {
         cardPanel.revalidate(); cardPanel.repaint();    /** 画面のレイアウト（配置・サイズ）を再計算し、見た目を最新の状態に再描画する */
     }
 
-    void showHome() { homePanel = new HomePanel(); replace("home", homePanel); }
-    void showSchedules(Travel travel) { selectedTravel = travel; scheduleListPanel = new ScheduleListPanel(); replace("schedules", scheduleListPanel); }
-    void showDiary(Schedule schedule) { selectedSchedule = schedule; diaryPanel = new DiaryPanel(); replace("diary", diaryPanel); }
-
+    /** ホーム画面（旅行一覧）を新しく作り直して画面に表示するメソッド */
+    void showHome() { homePanel = new HomePanel(); replace("home", homePanel); }    /** ホーム画面を生成して変数に保持し、表示画面を"home"に切り替える */
+    /** 選択された旅行の「旅のしおり（スケジュール一覧）」画面を表示するメソッド */
+    void showSchedules(Travel travel) { selectedTravel = travel; scheduleListPanel = new ScheduleListPanel(); replace("schedules", scheduleListPanel); }    /** 選択された旅行を記憶し、そのしおり画面を生成して表示を切り替える */
+    /** 選択されたスケジュールの「写真日記」画面を表示するメソッド */
+    void showDiary(Schedule schedule) { selectedSchedule = schedule; diaryPanel = new DiaryPanel(); replace("diary", diaryPanel); }    /** 選択された予定を記憶し、その日記画面を生成して表示を切り替える */
+    
+    /** すべての旅行・スケジュール・日記データをファイルに保存するメソッド */
     private void saveAll() {
-        try { store.save(travels); }
-        catch (IOException e) { showError("データを保存できませんでした。", e); }
+        try { store.save(travels); }    /** 旅行リスト全体（travels）をDataStore経由で外部ファイルに書き出して保存する */
+        catch (IOException e) { showError("データを保存できませんでした。", e); }    /** 保存中にファイル書き込みエラー（IOException）が起きたらエラー画面を表示する */
     }
 
+    /** エラーが発生した際に、ユーザーへ分かりやすく警告ダイアログを表示する共通メソッド */
     private void showError(String message, Exception e) {
-        JOptionPane.showMessageDialog(this, message + "\n" + e.getMessage(), "エラー", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(this, message + "\n" + e.getMessage(), "エラー", JOptionPane.ERROR_MESSAGE);    /** 画面中央に「エラー」タイトルと赤色の警告アイコン付きダイアログを表示する */
     }
 
     /** W-010 ホーム画面です。 */
