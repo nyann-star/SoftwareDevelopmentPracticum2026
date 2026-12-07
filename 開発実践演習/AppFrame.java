@@ -32,18 +32,20 @@ class AppFrame extends JFrame {
     private ScheduleListPanel scheduleListPanel;    /** 旅のしおり(スケジュール一覧)画面を表すパネル部品を保持する変数を宣言する */
     private DiaryPanel diaryPanel;    /** 写真日記画面を表すパネル部品を保持する変数を宣言する */
 
+    /** アプリ起動時に最初に実行される初期設定 */
     AppFrame() {
-        super("旅行写真日記アプリ");
-        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        setSize(900, 650);
-        setMinimumSize(new Dimension(720, 520));
-        setLocationRelativeTo(null);
-        try { travels = store.load(); }
+        super("旅行写真日記アプリ");    /** ウィンドウ上部のタイトルバーにアプリ名を表示する */
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);    /** 右上の「×」ボタンを押しても即座に閉じないように設定する */
+        setSize(900, 650);    /** アプリ起動時のウィンドウサイズを「幅900px × 高さ650px」に設定する */
+        setMinimumSize(new Dimension(720, 520));    /** ウィンドウを小さくできる最小サイズを「幅720px × 高さ520px」に制限する */
+        setLocationRelativeTo(null);    /** ウィンドウをパソコン画面のちょうど中央に配置する */
+        try { travels = store.load(); }    /** 保存されている過去の旅行データを読み込む (読み込み失敗時はエラーメッセージを表示する) */
         catch (IOException e) { showError("保存データを読み込めませんでした。", e); }
+        /** ウィンドウの「×」ボタンが押されたときの動作を監視・定義する */
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {
-                if (diaryPanel != null && diaryPanel.isChanged() && !diaryPanel.confirmLeave()) return;
-                dispose();
+                if (diaryPanel != null && diaryPanel.isChanged() && !diaryPanel.confirmLeave()) return;    /** 日記画面に未保存の変更がある場合、確認ダイアログで「キャンセル」等が選ばれたら終了を中止する */
+                dispose();    /** 保存済み、または破棄してよい場合はウィンドウを閉じてメモリを解放する */
             }
         });
         showHome();
