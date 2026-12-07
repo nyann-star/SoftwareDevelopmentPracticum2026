@@ -109,19 +109,19 @@ class AppFrame extends JFrame {
         /**【担当】林 */
         /** W-011 入力ダイアログです。 */
         private void createTravel() {
-            JTextField name = new JTextField();
-            JTextField start = new JTextField(LocalDate.now().format(DATE));
-            JTextField end = new JTextField(LocalDate.now().format(DATE));
-            JPanel form = form(new String[]{"旅行名", "開始日 (yyyy-MM-dd)", "終了日 (yyyy-MM-dd)"}, new JComponent[]{name,start,end});
-            if (JOptionPane.showConfirmDialog(AppFrame.this, form, "新規旅行", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+            JTextField name = new JTextField(); /** 旅行名を入力するテキスト欄の作成 */
+            JTextField start = new JTextField(LocalDate.now().format(DATE)); /** 開始日の入力欄 */
+            JTextField end = new JTextField(LocalDate.now().format(DATE)); /** 終了日の入力欄 */
+            JPanel form = form(new String[]{"旅行名", "開始日 (yyyy-MM-dd)", "終了日 (yyyy-MM-dd)"}, new JComponent[]{name,start,end}); /** 入力フォーム用のパネルを作成 */
+            if (JOptionPane.showConfirmDialog(AppFrame.this, form, "新規旅行", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return; /** “OK”, “キャンセル”ボタン付きのダイアログを表示し、OK以外のボタンが押された場合処理を中断して抜ける */
             try {
-                LocalDate s = LocalDate.parse(start.getText().trim(), DATE);
-                LocalDate en = LocalDate.parse(end.getText().trim(), DATE);
-                if (name.getText().isBlank()) throw new IllegalArgumentException("旅行名を入力してください。");
-                if (en.isBefore(s)) throw new IllegalArgumentException("終了日は開始日以降にしてください。");
-                travels.add(new Travel(UUID.randomUUID().toString(), name.getText().trim(), s, en));
-                saveAll(); showHome();
-            } catch (DateTimeParseException ex) { JOptionPane.showMessageDialog(AppFrame.this, "日付は yyyy-MM-dd 形式で入力してください。"); }
+                LocalDate s = LocalDate.parse(start.getText().trim(), DATE); /** 開始日を日付型に変換 */
+                LocalDate en = LocalDate.parse(end.getText().trim(), DATE); /** 終了日を日付型に変換 */ 
+                if (name.getText().isBlank()) throw new IllegalArgumentException("旅行名を入力してください。"); /** 旅行欄が空欄との場合、エラーメッセージを表示させる */
+                if (en.isBefore(s)) throw new IllegalArgumentException("終了日は開始日以降にしてください。"); /** 終了日が開始日よりも前になっていた場合、例外を発生させる */
+                travels.add(new Travel(UUID.randomUUID().toString(), name.getText().trim(), s, en)); /** Travelオブジェクトを作成し、旅行リストに追加する */
+                saveAll(); showHome(); /** データをフォルダ等へ保存した後、ホーム画面へ遷移する */
+            } catch (DateTimeParseException ex) { JOptionPane.showMessageDialog(AppFrame.this, "日付は yyyy-MM-dd 形式で入力してください。"); } /** 日付の形式が不正だった場合、警告ダイアログを表示する */ 
               catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(AppFrame.this, ex.getMessage()); }
         }
     }
