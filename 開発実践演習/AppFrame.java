@@ -178,7 +178,7 @@ class AppFrame extends JFrame {
     
     /**【担当】森田*/
         DiaryPanel() {
-            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));
+            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));/**パネル全体のレイアウトをBorderLayout(10,10)で上下左右中央配置、縦横の余白を各10pxに設定*/
             originalText = selectedSchedule.diary.text; originalImage = selectedSchedule.diary.imageFileName; workingImage = originalImage;
             JPanel top = new JPanel(new BorderLayout());
             top.add(button("戻る", this::goBack), BorderLayout.WEST);
