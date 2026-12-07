@@ -95,20 +95,20 @@ class AppFrame extends JFrame {
         JOptionPane.showMessageDialog(this, message + "\n" + e.getMessage(), "エラー", JOptionPane.ERROR_MESSAGE);    /** 画面中央に「エラー」タイトルと赤色の警告アイコン付きダイアログを表示する */
     }
 
-    /** W-010 ホーム画面です。 */
+    /** W-010 ホーム画面（旅行一覧）全体を表すパネルクラスを定義する */
     private class HomePanel extends JPanel {
-        HomePanel() {
-            setLayout(new BorderLayout(10, 10)); setBorder(new EmptyBorder(16,16,16,16));
-            JLabel title = new JLabel("旅行一覧"); title.setFont(title.getFont().deriveFont(Font.BOLD, 22f)); add(title, BorderLayout.NORTH);
-            JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
-            if (travels.isEmpty()) list.add(new JLabel("旅行がまだありません。右下の「＋ 新規旅行」から作成してください。"));
-            travels.stream().sorted(Comparator.comparing(t -> t.startDate)).forEach(t -> {
-                JButton row = new JButton("<html><b>" + html(t.name) + "</b><br>" + t.startDate + " ～ " + t.endDate + "</html>");
-                row.setHorizontalAlignment(SwingConstants.LEFT); row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
-                row.addActionListener(e -> showSchedules(t)); list.add(row); list.add(Box.createVerticalStrut(6));
+        HomePanel() {       /** ホーム画面が作られるときに、見出し・旅行リスト・新規作成ボタンを組み立てる初期処理 */
+            setLayout(new BorderLayout(10, 10)); setBorder(new EmptyBorder(16,16,16,16));    /** 画面を上下左右・中央に配置するレイアウト（間隔10px）にし、外周に16pxの余白を設ける */
+            JLabel title = new JLabel("旅行一覧"); title.setFont(title.getFont().deriveFont(Font.BOLD, 22f)); add(title, BorderLayout.NORTH);    /** 「旅行一覧」の見出しを太字・22ptで作成し、画面の一番上（NORTH）に配置する */
+            JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));    /** 旅行項目を上から下へ縦一列（Y_AXIS）に並べるためのリスト用パネルを作成する */
+            if (travels.isEmpty()) list.add(new JLabel("旅行がまだありません。右下の「＋ 新規旅行」から作成してください。"));    /** 登録済みの旅行が1件もない場合は、新規作成を案内するメッセージを表示する */
+            travels.stream().sorted(Comparator.comparing(t -> t.startDate)).forEach(t -> {    /** 旅行リストを「開始日（startDate）が早い順」に並べ替え、1件ずつ順番に処理する */
+                JButton row = new JButton("<html><b>" + html(t.name) + "</b><br>" + t.startDate + " ～ " + t.endDate + "</html>");    /** HTMLタグを使い、1行目に太字の「旅行名」、2行目に「開始日 ～ 終了日」を表示するボタンを作る */
+                row.setHorizontalAlignment(SwingConstants.LEFT); row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));    /** ボタン内の文字を左寄せにし、横幅は画面いっぱいに広げつつ高さを58pxに固定する */
+                row.addActionListener(e -> showSchedules(t)); list.add(row); list.add(Box.createVerticalStrut(6));    /** クリック時にその旅行のしおり画面へ移動する処理を設定してリストに追加し、下に6pxの隙間を空ける */
             });
-            add(new JScrollPane(list), BorderLayout.CENTER);
-            JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bottom.add(button("＋ 新規旅行", this::createTravel)); add(bottom, BorderLayout.SOUTH);
+            add(new JScrollPane(list), BorderLayout.CENTER);    /** 旅行が増えてもスクロールできるようにリストをスクロール枠で包み、画面の中央（CENTER）に配置する */
+            JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bottom.add(button("＋ 新規旅行", this::createTravel)); add(bottom, BorderLayout.SOUTH);    /** 右寄せのフッターパネルを作り、「＋ 新規旅行」ボタンを載せて画面の一番下（SOUTH）に配置する */
         }
         /**【担当】清川 ここまで */
 
