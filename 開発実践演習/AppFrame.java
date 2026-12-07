@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** 【担当】清川 */
-/** すべての画面と画面遷移を管理するメインウィンドウです。 */
+/** すべての画面と画面遷移を管理するメインウィンドウ */
 /** Jframeを継承して、アプリ全体のウィンドウ枠を表すAppFrameクラスを定義する */
 class AppFrame extends JFrame {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");    /** 年月日(yyy-MM-dd)の文字列変換や、文字列からの日付の読み取りを行う書式ルールを定義する */
@@ -48,24 +48,25 @@ class AppFrame extends JFrame {
                 dispose();    /** 保存済み、または破棄してよい場合はウィンドウを閉じてメモリを解放する */
             }
         });
-        showHome();
-        setContentPane(cardPanel);
+        showHome();    /** 初期画面として「ホーム画面（旅行一覧）」を作成し、切り替え用パネルにセットする */
+        setContentPane(cardPanel);    /** 画面切り替え用のベースパネル（cardPanel）をウィンドウ全体の表示領域として設定する */
     }
 
-    /** 共通見出しを持つ画面部品を作ります。 */
+    /** 指定されたタイトル見出し付きの共通パネル（画面の土台）を作成するメソッド */
     private JPanel page(String title) {
-        JPanel p = new JPanel(new BorderLayout(10, 10));
-        p.setBorder(new EmptyBorder(16, 16, 16, 16));
-        JLabel label = new JLabel(title);
-        label.setFont(label.getFont().deriveFont(Font.BOLD, 22f));
-        p.add(label, BorderLayout.NORTH);
-        return p;
+        JPanel p = new JPanel(new BorderLayout(10, 10));    /** 上下左右・中央に部品を配置でき、部品同士の間隔を縦横10px空けるパネルを作る */
+        p.setBorder(new EmptyBorder(16, 16, 16, 16));    /** パネルの上下左右に16pxの余白 (内側の余白) を設ける */
+        JLabel label = new JLabel(title);    /** 引数で受け取ったタイトル文字列を表示するラベル部品を作成する */
+        label.setFont(label.getFont().deriveFont(Font.BOLD, 22f));    /** 元のフォント種類を保ったまま、太字（BOLD）・文字サイズ22ptに変更する */
+        p.add(label, BorderLayout.NORTH);    /** 作成したタイトルラベルをパネルの一番上 (NORTH) に配置する */
+        return p;    /** 見出しと余白の設定が完了したパネルを呼び出し元に返す */
     }
 
+    /** ボタンに表示する文字と、クリック時の処理をまとめて設定してボタンを作るメソッド */
     private JButton button(String text, Runnable action) {
-        JButton b = new JButton(text);
-        b.addActionListener(e -> action.run());
-        return b;
+        JButton b = new JButton(text);    /** 指定された文字列（text）を表示するボタン部品を作成する */
+        b.addActionListener(e -> action.run());    /** ボタンがクリックされたときに、受け取った処理（action）を実行するよう登録する */
+        return b;    /**  設定が完了したボタン部品を呼び出し元に返す */
     }
 
     private void replace(String name, JPanel panel) {
