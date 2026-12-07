@@ -122,60 +122,60 @@ class AppFrame extends JFrame {
                 travels.add(new Travel(UUID.randomUUID().toString(), name.getText().trim(), s, en)); /** Travelオブジェクトを作成し、旅行リストに追加する */
                 saveAll(); showHome(); /** データをフォルダ等へ保存した後、ホーム画面へ遷移する */
             } catch (DateTimeParseException ex) { JOptionPane.showMessageDialog(AppFrame.this, "日付は yyyy-MM-dd 形式で入力してください。"); } /** 日付の形式が不正だった場合、警告ダイアログを表示する */ 
-              catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(AppFrame.this, ex.getMessage()); }
+              catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(AppFrame.this, ex.getMessage()); } /** 旅行名の未入力や日付の前後逆転で発生させた例外をキャッチし、エラーメッセージをダイアログで表示する */
         }
     }
 
     /** W-020 旅のしおり画面です。 */
     private class ScheduleListPanel extends JPanel {
         ScheduleListPanel() {
-            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));
-            JLabel title = new JLabel(selectedTravel.name + " － 旅のしおり"); title.setFont(title.getFont().deriveFont(Font.BOLD,22f)); add(title, BorderLayout.NORTH);
-            JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
-            List<Schedule> sorted = new ArrayList<>(selectedTravel.schedules);
-            sorted.sort(Comparator.comparing(s -> s.dateTime));
-            LocalDate previous = null;
+            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16)); /** 部品を上下左右・中央に配置する */
+            JLabel title = new JLabel(selectedTravel.name + " － 旅のしおり"); title.setFont(title.getFont().deriveFont(Font.BOLD,22f)); add(title, BorderLayout.NORTH); /** 見出しラベルを作成し、画面の上部に配置する */
+            JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS)); /** スケジュール項目を縦一列に並べるためのコンテナパネルを作成する */
+            List<Schedule> sorted = new ArrayList<>(selectedTravel.schedules); /** 元のスケジュールリストを直接書き換えないように、新しいArrayListにコピーする */
+            sorted.sort(Comparator.comparing(s -> s.dateTime)); /** コピーしたスケジュール一覧を、日時が早い順に並べ替える */
+            LocalDate previous = null; /** ループ処理の中で「1つ前のスケジュールの日付」を記憶しておくための変数を初期化する */
             for (Schedule s : sorted) {
                 if (!s.dateTime.toLocalDate().equals(previous)) {
-                    JLabel day = new JLabel(s.dateTime.toLocalDate().toString()); day.setFont(day.getFont().deriveFont(Font.BOLD,17f));
-                    day.setBorder(new EmptyBorder(12,2,5,2)); list.add(day); previous = s.dateTime.toLocalDate();
+                    JLabel day = new JLabel(s.dateTime.toLocalDate().toString()); day.setFont(day.getFont().deriveFont(Font.BOLD,17f)); /** 日付が変わったタイミングで見出しとなる日付ラベルを作成し、太字・17ptに設定 */
+                    day.setBorder(new EmptyBorder(12,2,5,2)); list.add(day); previous = s.dateTime.toLocalDate(); /** 日付ラベルの上下に余白をつけてリストパネルに追加し、現在の日付に更新する */
                 }
-                JButton row = new JButton("<html><b>" + s.dateTime.toLocalTime() + "　" + html(s.title) + "</b><br>場所: " + html(s.place) + "　　＞</html>");
-                row.setHorizontalAlignment(SwingConstants.LEFT); row.setMaximumSize(new Dimension(Integer.MAX_VALUE,58));
-                row.addActionListener(e -> showDiary(s)); list.add(row); list.add(Box.createVerticalStrut(5));
+                JButton row = new JButton("<html><b>" + s.dateTime.toLocalTime() + "　" + html(s.title) + "</b><br>場所: " + html(s.place) + "　　＞</html>"); /** HTMLタグを使用して、1行目に「時刻と題名」、2行目に「場所」を表示するボタンを作成 */
+                row.setHorizontalAlignment(SwingConstants.LEFT); row.setMaximumSize(new Dimension(Integer.MAX_VALUE,58)); /** ボタン内の文字を左寄せにし、横幅は画面いっぱいに広がりつつ高さが58pxになるように最大サイズを指定する */
+                row.addActionListener(e -> showDiary(s)); list.add(row); list.add(Box.createVerticalStrut(5)); /** ボタンがクリックされたらその予定の写真日記画面を開くよう設定し、リストに追加した後下に5pxの隙間を入れる */
             }
-            if (sorted.isEmpty()) list.add(new JLabel("スケジュールがありません。"));
-            add(new JScrollPane(list), BorderLayout.CENTER);
-            JPanel bottom = new JPanel(new BorderLayout()); bottom.add(button("戻る", AppFrame.this::showHome), BorderLayout.WEST);
-            bottom.add(button("＋ スケジュール追加", this::createSchedule), BorderLayout.EAST); add(bottom, BorderLayout.SOUTH);
+            if (sorted.isEmpty()) list.add(new JLabel("スケジュールがありません。")); /**予定が1件も登録されていない場合、「スケジュールがありません。」というラベルを表示する */
+            add(new JScrollPane(list), BorderLayout.CENTER); /** 予定が増えてもスクロールできるようにリストで包み、画面の中央に配置する */
+            JPanel bottom = new JPanel(new BorderLayout()); bottom.add(button("戻る", AppFrame.this::showHome), BorderLayout.WEST); /** 画面下部用のパネルを作り、左端にホーム画面へ戻る「戻る」ボタンを配置する */
+            bottom.add(button("＋ スケジュール追加", this::createSchedule), BorderLayout.EAST); add(bottom, BorderLayout.SOUTH); /** 右端に予定追加ダイアログを開く「+スケジュール追加」ボタンを配置し、その下部パネル全体を画面の下部に追加する */
         }
 
         /** W-021 新規スケジュール入力ダイアログです。 */
         private void createSchedule() {
-            JTextField title = new JTextField();
-            JTextField dateTime = new JTextField(selectedTravel.startDate + " 09:00");
-            JTextField place = new JTextField();
-            JPanel f = form(new String[]{"題名", "日時 (yyyy-MM-dd HH:mm)", "場所"}, new JComponent[]{title,dateTime,place});
-            if (JOptionPane.showConfirmDialog(AppFrame.this, f, "新規スケジュール", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+            JTextField title = new JTextField(); /** スケジュールの「題名」を入力するテキスト欄を作成 */
+            JTextField dateTime = new JTextField(selectedTravel.startDate + " 09:00"); /** 「日時」の入力欄を作成し、初期値として「旅行開始日の9:00」をセットする */
+            JTextField place = new JTextField(); /** 「場所」を入力するテキスト欄を作成 */
+            JPanel f = form(new String[]{"題名", "日時 (yyyy-MM-dd HH:mm)", "場所"}, new JComponent[]{title,dateTime,place}); /** 3つの項目名と入力欄をまとめてフォームパネルを作成 */
+            if (JOptionPane.showConfirmDialog(AppFrame.this, f, "新規スケジュール", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return; /** 「新規スケジュール」ダイアログを表示し、OK以外が押された場合は処理を中断する */
             try {
-                if (title.getText().isBlank()) throw new IllegalArgumentException("題名を入力してください。");
-                LocalDateTime dt = LocalDateTime.parse(dateTime.getText().trim(), DATE_TIME);
-                if (dt.toLocalDate().isBefore(selectedTravel.startDate) || dt.toLocalDate().isAfter(selectedTravel.endDate))
-                    throw new IllegalArgumentException("日時は旅行期間内にしてください。");
-                selectedTravel.schedules.add(new Schedule(UUID.randomUUID().toString(), title.getText().trim(), dt, place.getText().trim()));
-                saveAll(); showSchedules(selectedTravel);
-            } catch (DateTimeParseException ex) { JOptionPane.showMessageDialog(AppFrame.this, "日時は yyyy-MM-dd HH:mm 形式で入力してください。"); }
-              catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(AppFrame.this, ex.getMessage()); }
+                if (title.getText().isBlank()) throw new IllegalArgumentException("題名を入力してください。"); /** 題名が空欄の場合は例外を発生させる */
+                LocalDateTime dt = LocalDateTime.parse(dateTime.getText().trim(), DATE_TIME); /** 入力された文字列から前後の空白を除き、日時+時刻型 */
+                if (dt.toLocalDate().isBefore(selectedTravel.startDate) || dt.toLocalDate().isAfter(selectedTravel.endDate)) /** 入力された日時が、旅行開始日より前、または終了日より後になっていないか判定する */
+                    throw new IllegalArgumentException("日時は旅行期間内にしてください。"); /** 旅行期間外の日時が入力されていた場合、例外を発生させる */
+                selectedTravel.schedules.add(new Schedule(UUID.randomUUID().toString(), title.getText().trim(), dt, place.getText().trim())); /** ID・題名・日時・場所で新しいオブジェクトを作成し、選択中の旅行のスケジュールリストに追加 */
+                saveAll(); showSchedules(selectedTravel); /** 変更内容を保存したあと、しおり画面を再描画して新しい予定を画面に反映させる */
+            } catch (DateTimeParseException ex) { JOptionPane.showMessageDialog(AppFrame.this, "日時は yyyy-MM-dd HH:mm 形式で入力してください。"); } /** 日時のフォーマットが間違っていた場合、正しい書式を知らせるダイアログを表示 */
+              catch (IllegalArgumentException ex) { JOptionPane.showMessageDialog(AppFrame.this, ex.getMessage()); } /** 題名未入力や旅行期間外のエラーのメッセージをダイアログで表示 */
         }
     }
 
     /** W-030 写真日記画面です。 */
     private class DiaryPanel extends JPanel {
-        private final JLabel imageLabel = new JLabel("写真なし", SwingConstants.CENTER);
-        private final JTextArea textArea = new JTextArea();
-        private String workingImage;
-        private final String originalText;
-        private final String originalImage;
+        private final JLabel imageLabel = new JLabel("写真なし", SwingConstants.CENTER); /** 写真を表示する領域のラベルを作成 */
+        private final JTextArea textArea = new JTextArea(); /** 日記の本文を入力・表示するためのテキストエリアを作成 */
+        private String workingImage; /** 画面上で現在編集中の画像パスまたは画像データを保持する変数 */
+        private final String originalText; /** 画像を開いた時点での「元のテキスト内容」を保持する変数 */
+        private final String originalImage; /** 画像を開いた時点での「元の画像情報」を保持する変数 */
     /** 【担当】林 ここまで */
     
     /**【担当】森田*/
