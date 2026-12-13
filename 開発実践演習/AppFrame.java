@@ -1,20 +1,38 @@
-package travel_diary;
+package travel_diary;/*関連するクラスやインターフェースをまとめて管理し、名前空間を提供してクラス名の衝突を防ぐ仕組み */
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+/**JavaでGUI（グラフィカルユーザーインターフェース）を作成するためのSwingライブラリを読み込みます。
+
+JFrame：ウィンドウ
+JPanel：画面の領域
+JButton：ボタン
+JLabel：文字や画像の表示
+JTextArea：複数行の文章入力
+JFileChooser：ファイル選択画面*/
+import javax.swing.border.EmptyBorder;/**画面の部品に余白を設定するための EmptyBorder クラスを読み込みます*/
 import java.awt.*;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.io.File;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.UUID;
+/**画面の配置、文字のフォント、色、画像などを扱うAWTライブラリを読み込みます。
+
+今回のコードでは、主に次のクラスを使用しています。
+
+BorderLayout：画面部品を上下左右中央に配置
+GridLayout：部品を格子状に配置
+Font：文字のフォント設定
+Color：色の設定
+Dimension：部品のサイズ設定
+Image：画像の処理*/
+import java.awt.event.WindowAdapter;  /**ウィンドウに対する操作を処理するためのクラスを読み込みます。*/
+import java.awt.event.WindowEvent;  /**ウィンドウを閉じる、開くなどのイベント情報を扱うためのクラス*/
+import java.io.File;  /**ファイルやフォルダを扱うための File クラスを読み込みます。今回のプログラムでは、ユーザーが選択した写真ファイルを取得するときに使用します。*/
+import java.io.IOException;  /**ファイルの読み込みやコピーなどでエラーが発生した場合に使用する例外クラスです。*/
+import java.time.LocalDate;  /**年月日を扱うためのクラスです。*/
+import java.time.LocalDateTime;  /**年月日と時刻をまとめて管理するためのクラスです。*/
+import java.time.format.DateTimeFormatter;  /**日付や時刻の表示形式を指定するためのクラスです。*/
+import java.time.format.DateTimeParseException;  /**文字列を日付や時刻に変換するとき、形式が正しくない場合に発生する例外です。*/
+import java.util.ArrayList;  /**複数のデータをまとめて管理するための ArrayList クラスを読み込みます。旅行予定を複数保存するときに使用*/
+import java.util.Comparator;  /**データを並べ替えるときに使用するクラスです。例えば、旅行予定を日付順に並べることができます。*/
+import java.util.List;  /**複数のデータをリストとして管理するためのインターフェース*/
+import java.util.UUID;  /**重複しにくい識別番号を生成するためのクラスです。例えば、旅行予定ごとに固有のIDを設定する際に利用できます。*/
 
 /** 【担当】清川 */
 /** すべての画面と画面遷移を管理するメインウィンドウ */
@@ -187,12 +205,22 @@ class AppFrame extends JFrame {
     
     /**【担当】森田*/
         DiaryPanel() {
-            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16));/**パネル全体のレイアウトをBorderLayout(10,10)で上下左右中央配置、縦横の余白を各10pxに設定*/
-            originalText = selectedSchedule.diary.text; originalImage = selectedSchedule.diary.imageFileName; workingImage = originalImage;
+            setLayout(new BorderLayout(10,10));  /**パネル全体のレイアウトをBorderLayout(10,10)で上下左右中央配置、縦横の余白を各10pxに設定*/
+            setBorder(new EmptyBorder(16,16,16,16));  /**パネル外周に上下左右16pxの余白を設ける*/
+            originalText = selectedSchedule.diary.text;  /*既存日記テキストを初期値として保存する*/
+            originalImage = selectedSchedule.diary.imageFileName;  /**現在選択されているselectedScheduleから日記本文と写真ファイル名を取得*/ 
+            workingImage = originalImage;  /**元の写真ファイル名を、編集中の写真ファイル名を管理する workingImage にコピー*/
             JPanel top = new JPanel(new BorderLayout());
-            top.add(button("戻る", this::goBack), BorderLayout.WEST);
-            JLabel title = new JLabel(selectedSchedule.title, SwingConstants.CENTER); title.setFont(title.getFont().deriveFont(Font.BOLD,20f)); top.add(title, BorderLayout.CENTER);
-            top.add(button("保存", this::saveDiary), BorderLayout.EAST); add(top, BorderLayout.NORTH);
+            top.add(button("戻る", this::goBack), BorderLayout.WEST);  /**top.add()で画面上部に戻るボタンを配置。this::gobackは「戻る」ボタンが押されたときにgoback()メソッドを実行するという意味。BorderLayout.WESTで左側に配置する*/
+            JLabel title = new JLabel(selectedSchedule.title, SwingConstants.CENTER);  /**現在選択しているタイトルを中央に表示する*/
+            title.setFont(title.getFont().deriveFont(Font.BOLD,20f));   /**タイトルの文字を太字、20ポイントに設定。
+            /**title.getFont()：現在のフォントを取得*/
+            /**deriveFont()：フォントの設定を変更*/
+            /**Font.BOLD：太字*/
+            /**20f：文字サイズ20ポイント*/
+            top.add(title, BorderLayout.CENTER);  /**作成したタイトルラベルを、上部パネルの中央に配置*/
+            top.add(button("保存", this::saveDiary), BorderLayout.EAST);  /**上部パネルの右側に「保存」ボタンを配置。ボタンが押されると、saveDiary() メソッドが実行されます。このメソッドでは、日記の本文と写真情報を保存。*/
+            add(top, BorderLayout.NORTH);
             imageLabel.setPreferredSize(new Dimension(420,300)); imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY)); refreshImage();
             JPanel photo = new JPanel(new BorderLayout(5,5)); photo.add(imageLabel, BorderLayout.CENTER);
             JPanel imageButtons = new JPanel(); imageButtons.add(button("＋ 写真を選択", this::chooseImage)); imageButtons.add(button("× 写真を削除", this::removeImage)); photo.add(imageButtons, BorderLayout.SOUTH);
