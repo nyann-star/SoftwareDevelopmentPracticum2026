@@ -301,45 +301,100 @@ class AppFrame extends JFrame {
             /**Files.exists(...)：指定された場所にファイルが存在するか確認*/
             /**store.imagePath(workingImage)：写真ファイルの保存先パスを取得する処理*/
             {
-                imageLabel.setIcon(null);  //
-                imageLabel.setText("写真なし");
+                imageLabel.setIcon(null);  /**写真表示用ラベルに設定されている画像を削除する*/
+                imageLabel.setText("写真なし");  /**写真表示エリアに「写真なし」という文字を表示*/
                 return;
             }
+            /**保存されている写真ファイルを読み込み、ImageIcon オブジェクトを作成*/
             ImageIcon icon = new ImageIcon(store.imagePath(workingImage).toString());
+            /**store.imagePath(workingImage)：写真ファイルの保存先を取得*/
+            /**.toString()：ファイルパスを文字列に変換*/
+            /**new ImageIcon()：画像を表示用のオブジェクトとして読み込む*/
+
+            /**読み込んだ写真を、最大420×300ピクセルに収まるように拡大・縮小しscaledに保存する*/
             Image scaled = scale(icon.getImage(), 420, 300);
-            imageLabel.setText(""); imageLabel.setIcon(new ImageIcon(scaled));
+            /**icon.getImage()：読み込んだ画像を取得*/
+            /**scale()：画像サイズを調整するメソッド,420：最大横幅・300：最大高さ*/
+
+            
+            imageLabel.setText("");  /**写真表示エリアに表示されている文字を消す*/
+            imageLabel.setIcon(new ImageIcon(scaled));  /**サイズを調整した写真をImageIconに変換し、写真表示エリアに設定*/
         }
 
-        private Image scale(Image image, int maxW, int maxH) {
-            int w = image.getWidth(null), h = image.getHeight(null);
-            if (w <= 0 || h <= 0) return image;
-            double ratio = Math.min((double)maxW / w, (double)maxH / h);
+        /**画像のサイズを調整する scale() メソッドを定義*/
+        private Image scale(Image image, int maxW, int maxH) 
+        /**Image image：サイズを変更する画像*/
+        /**int maxW・maxH：最大横幅・高さ*/
+        {
+            int w = image.getWidth(null), h = image.getHeight(null);  /**画像の元の横幅と高さを取得*/
+            if (w <= 0 || h <= 0) return image;  /**画像の横幅または高さが0以下の場合、サイズ変更をせずに元画像を返す*/
+            double ratio = Math.min((double)maxW / w, (double)maxH / h);  /**画像をどのくらい拡大・縮小するかを表す倍率を計算する*/
+            /**Math.min()は2つの数値のうち小さい方を取得するメソッド*/
             return image.getScaledInstance(Math.max(1,(int)(w*ratio)), Math.max(1,(int)(h*ratio)), Image.SCALE_SMOOTH);
+            /**計算した倍率を使って、画像のサイズを変更して返す*/
+            /**Math.max(1, ...)：計算結果が1ピクセル未満にならないようにする*/
+            /**Image.SCALE_SMOOTH：画像を滑らかに拡大・縮小するための指定*/
         }
 
+        /**日記を保存するための saveDiary() メソッドを定義*/
         private void saveDiary() {
-            selectedSchedule.diary.text = textArea.getText(); selectedSchedule.diary.imageFileName = workingImage;
-            saveAll(); JOptionPane.showMessageDialog(AppFrame.this, "写真日記を保存しました。"); showSchedules(selectedTravel);
+            selectedSchedule.diary.text = textArea.getText();  /**現在、文章入力欄に入力されている文章を取得し、選択中の旅行予定の日記本文に設定*/
+            selectedSchedule.diary.imageFileName = workingImage;  /**現在編集中の写真ファイル名を、選択中の旅行予定の日記情報に設定*/
+            saveAll();  /**アプリのデータを保存する saveAll() メソッドを実行*/
+            JOptionPane.showMessageDialog(AppFrame.this, "写真日記を保存しました。");  /**保存完了のメッセージを表示*/
+            showSchedules(selectedTravel);  /**現在選択している旅行の予定一覧画面を表示することで、日記の保存後に、予定一覧画面へ戻る*/
         }
 
         /** W-032 未保存変更がある場合の保存確認です。 */
+        /**画面を離れるときに変更内容を保存するか確認する confirmLeave() メソッドを定義*/
         boolean confirmLeave() {
+            /**変更内容を保存するかどうか確認するダイアログを表示*/
+            /**選択肢は「はい」・「いいえ」・「キャンセル」の3つ*/
             int answer = JOptionPane.showConfirmDialog(AppFrame.this, "変更内容を保存しますか？", "変更内容保存確認",
                     JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+            /**JOptionPane.QUESTION_MESSAGE で質問形式のダイアログであることを指定*/
+            /**ユーザーの選択結果を answer に保存*/
             if (answer == JOptionPane.CANCEL_OPTION || answer == JOptionPane.CLOSED_OPTION) return false;
+            /**ユーザーが「キャンセル」を選択した場合、またはダイアログを閉じた場合に false を返す*/
+            /**CANCEL_OPTION：キャンセルが選択された*/
+            /**CLOSED_OPTION：ダイアログが閉じられた*/
+            /**return false：画面を離れる処理を中止する*/
+
+            /**ユーザーが「はい」を選択した場合に保存処理を実行*/
             if (answer == JOptionPane.YES_OPTION) {
-                selectedSchedule.diary.text = textArea.getText(); selectedSchedule.diary.imageFileName = workingImage; saveAll();
+                selectedSchedule.diary.text = textArea.getText();  /**現在入力されている日記本文を取得して日記データに設定*/
+                selectedSchedule.diary.imageFileName = workingImage;  /**現在編集中の写真ファイル名を、日記データに設定*/
+                saveAll();  /**変更された日記データを保存*/
             }
-            return true;
+            return true;  /**画面を離れてよいことを表す true を返す*/
         }
 
+        /**「戻る」ボタンを押したときに実行する goBack() メソッドを定義*/
         private void goBack() { if (!isChanged() || confirmLeave()) showSchedules(selectedTravel); }
+        /**!isChanged()：日記の内容が変更されていない場合に true になる*/
+        /**confirmLeave()：日記に変更がある場合に、保存確認画面を表示する*/
+        /**showSchedules(selectedTravel)：現在選択している旅行の予定一覧画面を表示する*/
+        /**変更がない場合はそのまま戻り、変更がある場合は保存確認を行ってから戻る*/
     }
 
-    private JPanel form(String[] labels, JComponent[] fields) {
-        JPanel p = new JPanel(new GridLayout(labels.length, 2, 8, 8));
-        for (int i=0; i<labels.length; i++) { p.add(new JLabel(labels[i])); p.add(fields[i]); }
-        p.setPreferredSize(new Dimension(480, labels.length * 42)); return p;
+    /**入力フォームを作成する form() メソッドを定義。このメソッドは項目名と入力欄を横に並べたパネルを作成*/
+    private JPanel form(String[] labels, JComponent[] fields) 
+    /**String[] labels：項目名の配列*/
+    /**JComponent[] fields：入力部品の配列*/
+    {
+        /**入力フォーム用のパネルを作成*/
+        JPanel p = new JPanel(new GridLayout(labels.length, 2, 8, 8));  /**GridLayout は、部品を格子状に配置するレイアウト*/
+        /**labels.length：行数*/
+        /**2：列数*/
+        /**8：横方向の間隔*/
+        /**8：縦方向の間隔*/
+
+        /**項目名の数だけ繰り返し処理する*/
+        for (int i=0; i<labels.length; i++) 
+        { p.add(new JLabel(labels[i])); p.add(fields[i]); }  /**項目名を表示するラベルを作成しフォームに追加。項目名に対応する入力部品をフォームに追加*/
+        p.setPreferredSize(new Dimension(480, labels.length * 42));  /**入力フォーム全体の希望サイズを設定*/
+        /**横幅：480ピクセル,高さ：項目数 × 42ピクセル*/
+        return p;  /**作成した入力フォームのパネルを返す/
     }
 
     /** HTML表示で記号がタグとして解釈されることを防ぎます。 */
