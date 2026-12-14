@@ -394,7 +394,7 @@ class AppFrame extends JFrame {
         { p.add(new JLabel(labels[i])); p.add(fields[i]); }  /**項目名を表示するラベルを作成しフォームに追加。項目名に対応する入力部品をフォームに追加*/
         p.setPreferredSize(new Dimension(480, labels.length * 42));  /**入力フォーム全体の希望サイズを設定*/
         /**横幅：480ピクセル,高さ：項目数 × 42ピクセル*/
-        return p;  /**作成した入力フォームのパネルを返す/
+        return p;}  /**作成した入力フォームのパネルを返す/
     }
 
     /** HTML表示で記号がタグとして解釈されることを防ぎます。 */
