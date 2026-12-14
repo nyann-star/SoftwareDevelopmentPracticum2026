@@ -223,7 +223,7 @@ class AppFrame extends JFrame {
             add(top, BorderLayout.NORTH);  /**作成した上部パネルを、写真日記画面全体の上側に配置*/
             imageLabel.setPreferredSize(new Dimension(420,300));  /**写真を表示する imageLabel の希望サイズを設定*/
             /**横幅：420ピクセル、縦幅：300ピクセル*/
-            imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY)); 　/**写真表示エリアの周囲に灰色の枠線を付ける*/
+            imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY)); /**写真表示エリアの周囲に灰色の枠線を付ける*/
             /**BorderFactory.createLineBorder()：枠線を作成,Color.GRAY：灰色を指定*/
             refreshImage();  /**写真表示を更新するための refreshImage() メソッドを実行。写真が登録されている場合は写真を表示。写真がない場合は「写真なし」と表示*/
             JPanel photo = new JPanel(new BorderLayout(5,5));  /**写真表示エリアと写真操作ボタンをまとめるためのパネルを作成します。BorderLayout(5,5) によって、部品間に縦横5ピクセルの間隔を設定*/
