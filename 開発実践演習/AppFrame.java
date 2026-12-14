@@ -272,19 +272,38 @@ class AppFrame extends JFrame {
             /**!= JOptionPane.YES_OPTION：「はい」以外が選択されたかどうかを判定する*/
             JFileChooser chooser = new JFileChooser();  /**写真ファイルを選択するためのファイル選択画面を作成*/
             /**JFileChooser を使用することでパソコン内のファイルを選択できるようにする*/
-            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("画像ファイル", "jpg", "jpeg", "png", "gif"));  /***/
-            if (chooser.showOpenDialog(AppFrame.this) == JFileChooser.APPROVE_OPTION) {
-                File file = chooser.getSelectedFile();
-                try { workingImage = store.copyImage(file.toPath()); refreshImage(); }
-                catch (IOException e) { showError("画像をコピーできませんでした。", e); }
+            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("画像ファイル", "jpg", "jpeg", "png", "gif"));  /**ファイル選択画面に、画像ファイル用のフィルターを設定*/
+            if (chooser.showOpenDialog(AppFrame.this) == JFileChooser.APPROVE_OPTION)
+                /**ファイル選択画面を表示し、ユーザーがファイルを選択して「開く」を押したか確認*/
+                /**showOpenDialog()：ファイル選択画面を表示,AppFrame.this：親ウィンドウを指定,APPROVE_OPTION：ユーザーが選択を確定したことを表す*/
+            {
+                File file = chooser.getSelectedFile();  /**ユーザーが選択したファイルを取得し、file という変数に保存*/
+                try { workingImage = store.copyImage(file.toPath()); refreshImage(); } /**try は、例外処理に使用する構文*/
+                /**選択した写真ファイルをアプリの保存先にコピーし、コピー後のファイル名を workingImage に保存*/
+                /**file.toPath()：FileオブジェクトをPathに変換, store.copyImage()：写真ファイルをコピーする処理, workingImage：コピー後の写真ファイル名を保存*/
+                /**refreshImage();：写真表示を更新*/
+                catch (IOException e) { showError("画像をコピーできませんでした。", e); }  /**写真ファイルのコピー中に入出力エラーが発生した場合、そのエラーを受け取る*/
+                /**e には発生したエラーの情報が入る*/
             }
+            
         }
 
+        /**写真を削除するための removeImage() メソッドを定義*/
         private void removeImage() { workingImage = ""; refreshImage(); }
+        /**workingImage = "";：編集中の写真ファイル名を空文字列に変更。これによって日記に登録する写真がない状態になる*/
+        /**この処理は写真の登録を解除するものであり、保存先にある画像ファイルそのものを削除する処理ではない*/
 
+        /**写真表示を更新する refreshImage() メソッドを定義*/
         private void refreshImage() {
-            if (workingImage.isBlank() || !java.nio.file.Files.exists(store.imagePath(workingImage))) {
-                imageLabel.setIcon(null); imageLabel.setText("写真なし"); return;
+            /**表示する写真が存在するか確認。写真ファイル名が空白、または写真ファイルが存在しない場合に、if文の中を実行する*/
+            if (workingImage.isBlank() || !java.nio.file.Files.exists(store.imagePath(workingImage))) 
+            /**workingImage.isBlank()：写真ファイル名が空白かどうかを確認*/
+            /**Files.exists(...)：指定された場所にファイルが存在するか確認*/
+            /**store.imagePath(workingImage)：写真ファイルの保存先パスを取得する処理*/
+            {
+                imageLabel.setIcon(null);  //
+                imageLabel.setText("写真なし");
+                return;
             }
             ImageIcon icon = new ImageIcon(store.imagePath(workingImage).toString());
             Image scaled = scale(icon.getImage(), 420, 300);
