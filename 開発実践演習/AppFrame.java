@@ -211,7 +211,7 @@ class AppFrame extends JFrame {
             originalImage = selectedSchedule.diary.imageFileName;  /**現在選択されているselectedScheduleから日記本文と写真ファイル名を取得*/ 
             workingImage = originalImage;  /**元の写真ファイル名を、編集中の写真ファイル名を管理する workingImage にコピー*/
             JPanel top = new JPanel(new BorderLayout());
-            top.add(button("戻る", this::goBack), BorderLayout.WEST);  /**top.add()で画面上部に戻るボタンを配置。this::gobackは「戻る」ボタンが押されたときにgoback()メソッドを実行するという意味。BorderLayout.WESTで左側に配置する*/
+            top.add(button("戻る", this::goBack), BorderLayout.WEST);  /**top.add()で画面上部の右側に戻るボタンを配置。this::gobackは「戻る」ボタンが押されたときにgoback()メソッドを実行するという意味。BorderLayout.WESTで左側に配置する*/
             JLabel title = new JLabel(selectedSchedule.title, SwingConstants.CENTER);  /**現在選択しているタイトルを中央に表示する*/
             title.setFont(title.getFont().deriveFont(Font.BOLD,20f));   /**タイトルの文字を太字、20ポイントに設定。
             /**title.getFont()：現在のフォントを取得*/
@@ -220,24 +220,59 @@ class AppFrame extends JFrame {
             /**20f：文字サイズ20ポイント*/
             top.add(title, BorderLayout.CENTER);  /**作成したタイトルラベルを、上部パネルの中央に配置*/
             top.add(button("保存", this::saveDiary), BorderLayout.EAST);  /**上部パネルの右側に「保存」ボタンを配置。ボタンが押されると、saveDiary() メソッドが実行されます。このメソッドでは、日記の本文と写真情報を保存。*/
-            add(top, BorderLayout.NORTH);
-            imageLabel.setPreferredSize(new Dimension(420,300)); imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY)); refreshImage();
-            JPanel photo = new JPanel(new BorderLayout(5,5)); photo.add(imageLabel, BorderLayout.CENTER);
-            JPanel imageButtons = new JPanel(); imageButtons.add(button("＋ 写真を選択", this::chooseImage)); imageButtons.add(button("× 写真を削除", this::removeImage)); photo.add(imageButtons, BorderLayout.SOUTH);
-            textArea.setText(originalText); textArea.setLineWrap(true); textArea.setWrapStyleWord(true); textArea.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-            textArea.setBorder(new EmptyBorder(8,8,8,8));
-            JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, photo, new JScrollPane(textArea)); split.setResizeWeight(0.52); add(split, BorderLayout.CENTER);
-            add(new JLabel(selectedSchedule.dateTime.format(DATE_TIME) + "　場所: " + selectedSchedule.place), BorderLayout.SOUTH);
+            add(top, BorderLayout.NORTH);  /**作成した上部パネルを、写真日記画面全体の上側に配置*/
+            imageLabel.setPreferredSize(new Dimension(420,300));  /**写真を表示する imageLabel の希望サイズを設定*/
+            /**横幅：420ピクセル、縦幅：300ピクセル*/
+            imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY)); 　/**写真表示エリアの周囲に灰色の枠線を付ける*/
+            /**BorderFactory.createLineBorder()：枠線を作成,Color.GRAY：灰色を指定*/
+            refreshImage();  /**写真表示を更新するための refreshImage() メソッドを実行。写真が登録されている場合は写真を表示。写真がない場合は「写真なし」と表示*/
+            JPanel photo = new JPanel(new BorderLayout(5,5));  /**写真表示エリアと写真操作ボタンをまとめるためのパネルを作成します。BorderLayout(5,5) によって、部品間に縦横5ピクセルの間隔を設定*/
+            photo.add(imageLabel, BorderLayout.CENTER);  /**写真表示用の imageLabel を、写真パネルの中央に配置*/
+            JPanel imageButtons = new JPanel();  /**写真を選択・削除するボタンをまとめるためのパネルを作成*/
+            /**JPanel の標準レイアウトは FlowLayout なので、追加したボタンは基本的に横並びになる*/
+            imageButtons.add(button("＋ 写真を選択", this::chooseImage));  /**「＋ 写真を選択」ボタンを作成して、ボタン用パネルに追加。クリックすると chooseImage() メソッドが実行される*/
+            imageButtons.add(button("× 写真を削除", this::removeImage));  /**「× 写真を削除」ボタンを作成して追加。クリックすると removeImage() メソッドされる*/
+            photo.add(imageButtons, BorderLayout.SOUTH);  /**写真操作ボタンをまとめたパネルを、写真表示エリアの下側に配置*/
+            textArea.setText(originalText); /**日記の文章入力欄に、保存されている元の日記本文を表示*/
+            textArea.setLineWrap(true);  /**文章が入力欄の横幅を超えた場合、自動的に折り返すように設定*/
+            textArea.setWrapStyleWord(true);  /**文章を折り返すとき、可能な場合は単語の区切りを考慮して折り返すように設定*/
+            textArea.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));  /**日記本文のフォントを設定*/
+            /**Font.SANS_SERIF：ゴシック系のフォント,Font.PLAIN：通常の太さ,14：文字サイズ14ポイント*/
+            textArea.setBorder(new EmptyBorder(8,8,8,8));  /**文章入力欄の上下左右に8ピクセルの余白を設定*/
+            JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, photo, new JScrollPane(textArea)); 
+            /**写真表示エリアと文章入力欄を左右に分割して表示するための JSplitPane を作成*/
+            /**JSplitPane：画面を分割する部品,HORIZONTAL_SPLIT：左右に分割,photo：左側に写真を表示,new JScrollPane(textArea)：右側にスクロール可能な文章入力欄を表示*/
+            split.setResizeWeight(0.52);  /**画面サイズが変更されたとき、増減した幅を左右にどのような割合で配分するかを設定*/
+            /**0.52 は、サイズ変更による増減分の約52％を左側に割り当てる。左側の初期幅を52％に設定する命令ではない*/
+            add(split, BorderLayout.CENTER);  /**写真と文章を左右に分割した部品を、写真日記画面の中央に配置*/
+            add(new JLabel(selectedSchedule.dateTime.format(DATE_TIME) + "　場所: " + selectedSchedule.place), BorderLayout.SOUTH);  /**写真日記画面の下部に、旅行予定の日時と場所を表示*/
+            /**selectedSchedule.dateTime：旅行予定の日時*/
+            /**.format(DATE_TIME)：指定された形式で日時を文字列に変換*/
+            /**"　場所: "：場所という文字を追加*/
+            /**selectedSchedule.place：旅行予定の場所*/
+            /**new JLabel()：文字を表示するラベルを作成*/
+            /**BorderLayout.SOUTH：画面下部に配置*/
         }
 
-        boolean isChanged() { return !textArea.getText().equals(originalText) || !workingImage.equals(originalImage); }
+        boolean isChanged() /**日記の内容が変更されたかどうかを確認する isChanged() メソッドを定義*/
+        { return !textArea.getText().equals(originalText) || !workingImage.equals(originalImage); }  /**日記本文または写真が変更されているかを判定。文章または写真のどちらかが変更されていたら、trueを返す*/
+        /**textArea.getText()：現在、文章入力欄に入力されている文章を取得*/
+        /**.equals(originalText)：現在の文章と編集前の文章が同じか比較する。同じ場合は true、異なる場合は false になる*/
+        /**!がついているので判定結果が反転する*/
+        /**!workingImage.equals(originalImage)：現在編集中の写真ファイル名と、元の写真ファイル名を比較する*/
 
         /** W-031 写真がある場合は変更確認を表示します。 */
+        /**写真を選択するための chooseImage() メソッドを定義*/
         private void chooseImage() {
             if (!workingImage.isBlank() && JOptionPane.showConfirmDialog(AppFrame.this,
                     "現在の写真を新しい写真に変更しますか？", "写真変更確認", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
-            JFileChooser chooser = new JFileChooser();
-            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("画像ファイル", "jpg", "jpeg", "png", "gif"));
+            /**!workingImage.isBlank()：編集中の写真ファイル名が空白ではないことを確認する*/
+            /**JOptionPane.showConfirmDialog：確認ダイアログを表示*/
+            /**JOptionPane.YES_NO_OPTION によって、「はい」「いいえ」の選択肢を表示*/
+            /**!= JOptionPane.YES_OPTION：「はい」以外が選択されたかどうかを判定する*/
+            JFileChooser chooser = new JFileChooser();  /**写真ファイルを選択するためのファイル選択画面を作成*/
+            /**JFileChooser を使用することでパソコン内のファイルを選択できるようにする*/
+            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("画像ファイル", "jpg", "jpeg", "png", "gif"));  /***/
             if (chooser.showOpenDialog(AppFrame.this) == JFileChooser.APPROVE_OPTION) {
                 File file = chooser.getSelectedFile();
                 try { workingImage = store.copyImage(file.toPath()); refreshImage(); }
