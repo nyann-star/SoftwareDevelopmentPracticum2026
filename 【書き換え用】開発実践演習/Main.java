@@ -1,4 +1,4 @@
-package travel_diary;　/** このクラスがtravel_diaryというグループに属することを宣言する */
+package travel_diary; /** このクラスがtravel_diaryというグループに属することを宣言する */
 
 import javax.swing.SwingUtilities; /** JavaのGUIライブラリの画面処理を、安全な専用スレッドで実行するための補助クラスを読み込む */
 import javax.swing.UIManager; /** アプリの見た目をWindowsやMacなどのOS標準デザインに合わせるためのクラスを読み込む */
