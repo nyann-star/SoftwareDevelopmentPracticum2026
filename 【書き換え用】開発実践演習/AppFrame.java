@@ -54,7 +54,7 @@ class AppFrame extends JFrame {
     AppFrame() {
         super("旅行写真日記アプリ");    /** ウィンドウ上部のタイトルバーにアプリ名を表示する */
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);    /** 右上の「×」ボタンを押しても即座に閉じないように設定する */
-        setSize(900, 650);    /** アプリ起動時のウィンドウサイズを「幅900px × 高さ650px」に設定する */
+        setExtendedState(JFrame.MAXIMIZED_BOTH);    /** アプリ起動時、フルスクリーンで表示する */
         setMinimumSize(new Dimension(720, 520));    /** ウィンドウを小さくできる最小サイズを「幅720px × 高さ520px」に制限する */
         setLocationRelativeTo(null);    /** ウィンドウをパソコン画面のちょうど中央に配置する */
         try { travels = store.load(); }    /** 保存されている過去の旅行データを読み込む (読み込み失敗時はエラーメッセージを表示する) */
@@ -116,8 +116,11 @@ class AppFrame extends JFrame {
     /** W-010 ホーム画面（旅行一覧）全体を表すパネルクラスを定義する */
     private class HomePanel extends JPanel {
         HomePanel() {       /** ホーム画面が作られるときに、見出し・旅行リスト・新規作成ボタンを組み立てる初期処理 */
-            setLayout(new BorderLayout(10, 10)); setBorder(new EmptyBorder(16,16,16,16));    /** 画面を上下左右・中央に配置するレイアウト（間隔10px）にし、外周に16pxの余白を設ける */
-            JLabel title = new JLabel("旅行一覧"); title.setFont(title.getFont().deriveFont(Font.BOLD, 22f)); add(title, BorderLayout.NORTH);    /** 「旅行一覧」の見出しを太字・22ptで作成し、画面の一番上（NORTH）に配置する */
+            setLayout(new BorderLayout(0, 0)); setBorder(new EmptyBorder(0,0,0,0));    /** 画面を上下左右・中央に配置するレイアウト */
+            setBackground(Color.decode("#FECC66")); /** 全体パネルの背景色を濃いオレンジにする */
+            JLabel title = new JLabel("旅行一覧"); title.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO",Font.BOLD,40));     /** 「旅行一覧」の見出しを太字・40ptで作成し、画面の一番上（NORTH）に配置する */
+            JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT)); header.setPreferredSize(new Dimension(0,80)); header.add(title); add(header, BorderLayout.NORTH); 
+            header.setBackground(Color.decode("#ff8800"));
             JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));    /** 旅行項目を上から下へ縦一列（Y_AXIS）に並べるためのリスト用パネルを作成する */
             if (travels.isEmpty()) list.add(new JLabel("旅行がまだありません。右下の「＋ 新規旅行」から作成してください。"));    /** 登録済みの旅行が1件もない場合は、新規作成を案内するメッセージを表示する */
             travels.stream().sorted(Comparator.comparing(t -> t.startDate)).forEach(t -> {    /** 旅行リストを「開始日（startDate）が早い順」に並べ替え、1件ずつ順番に処理する */
@@ -125,8 +128,12 @@ class AppFrame extends JFrame {
                 row.setHorizontalAlignment(SwingConstants.LEFT); row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));    /** ボタン内の文字を左寄せにし、横幅は画面いっぱいに広げつつ高さを58pxに固定する */
                 row.addActionListener(e -> showSchedules(t)); list.add(row); list.add(Box.createVerticalStrut(6));    /** クリック時にその旅行のしおり画面へ移動する処理を設定してリストに追加し、下に6pxの隙間を空ける */
             });
-            add(new JScrollPane(list), BorderLayout.CENTER);    /** 旅行が増えてもスクロールできるようにリストをスクロール枠で包み、画面の中央（CENTER）に配置する */
-            JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bottom.add(button("＋ 新規旅行", this::createTravel)); add(bottom, BorderLayout.SOUTH);    /** 右寄せのフッターパネルを作り、「＋ 新規旅行」ボタンを載せて画面の一番下（SOUTH）に配置する */
+            JScrollPane scroll = new JScrollPane(list); scroll.setBorder(new EmptyBorder(0,150,0,150));    /** 旅行リストパネルの幅を狭める */
+            scroll.setBackground(Color.decode("#FFCC66"));
+            JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bottom.add(button("＋ 新規作成", this::createTravel));    /** 右寄せのフッターパネルを作り、「＋ 新規旅行」ボタンを載せて画面の一番下（SOUTH）に配置する */
+            bottom.setOpaque(false);
+            JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT)); footer.setPreferredSize(new Dimension(0,80)); footer.add(bottom); add(footer, BorderLayout.SOUTH);
+            footer.setBackground(Color.decode("#ff8800"));
         }
         /**【担当】清川 ここまで */
 
@@ -154,8 +161,13 @@ class AppFrame extends JFrame {
     /** W-020 旅のしおり画面です。 */
     private class ScheduleListPanel extends JPanel {
         ScheduleListPanel() {
-            setLayout(new BorderLayout(10,10)); setBorder(new EmptyBorder(16,16,16,16)); /** 部品を上下左右・中央に配置する */
-            JLabel title = new JLabel(selectedTravel.name + " － 旅のしおり"); title.setFont(title.getFont().deriveFont(Font.BOLD,22f)); add(title, BorderLayout.NORTH); /** 見出しラベルを作成し、画面の上部に配置する */
+            setBackground(Color.decode("#FECC66"));
+            setLayout(new BorderLayout(0,0)); setBorder(new EmptyBorder(0,0,0,0)); /** 部品を上下左右・中央に配置する */
+            JLabel title = new JLabel(selectedTravel.name + " － 旅のしおり"); title.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO",Font.BOLD,40)); /** 見出しラベルを作成し、画面の上部に配置する */
+            JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            header.setPreferredSize(new Dimension(0,80)); header.add(title);
+            add(header,BorderLayout.NORTH);
+            header.setBackground(Color.decode("#E77032"));
             JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS)); /** スケジュール項目を縦一列に並べるためのコンテナパネルを作成する */
             List<Schedule> sorted = new ArrayList<>(selectedTravel.schedules); /** 元のスケジュールリストを直接書き換えないように、新しいArrayListにコピーする */
             sorted.sort(Comparator.comparing(s -> s.dateTime)); /** コピーしたスケジュール一覧を、日時が早い順に並べ替える */
@@ -170,9 +182,15 @@ class AppFrame extends JFrame {
                 row.addActionListener(e -> showDiary(s)); list.add(row); list.add(Box.createVerticalStrut(5)); /** ボタンがクリックされたらその予定の写真日記画面を開くよう設定し、リストに追加した後下に5pxの隙間を入れる */
             }
             if (sorted.isEmpty()) list.add(new JLabel("スケジュールがありません。")); /**予定が1件も登録されていない場合、「スケジュールがありません。」というラベルを表示する */
-            add(new JScrollPane(list), BorderLayout.CENTER); /** 予定が増えてもスクロールできるようにリストで包み、画面の中央に配置する */
+            JScrollPane scroll = new JScrollPane(list); scroll.setBorder(new EmptyBorder(0,150,0,150)); add(scroll,BorderLayout.CENTER);/** 予定が増えてもスクロールできるようにリストで包み、画面の中央に配置する */
+            scroll.setBackground(Color.decode("#FECC66"));
             JPanel bottom = new JPanel(new BorderLayout()); bottom.add(button("戻る", AppFrame.this::showHome), BorderLayout.WEST); /** 画面下部用のパネルを作り、左端にホーム画面へ戻る「戻る」ボタンを配置する */
-            bottom.add(button("＋ スケジュール追加", this::createSchedule), BorderLayout.EAST); add(bottom, BorderLayout.SOUTH); /** 右端に予定追加ダイアログを開く「+スケジュール追加」ボタンを配置し、その下部パネル全体を画面の下部に追加する */
+            bottom.add(button("＋ スケジュール追加", this::createSchedule), BorderLayout.EAST); /** 右端に予定追加ダイアログを開く「+スケジュール追加」ボタンを配置し、その下部パネル全体を画面の下部に追加する */
+            bottom.setOpaque(false);
+            JPanel footer = new JPanel(new BorderLayout());
+            footer.setPreferredSize(new Dimension(0,80)); footer.add(bottom,BorderLayout.CENTER);
+            add(footer,BorderLayout.SOUTH);
+            footer.setBackground(Color.decode("#E77032"));
         }
 
         /** W-021 新規スケジュール入力ダイアログです。 */
