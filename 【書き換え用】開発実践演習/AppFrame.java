@@ -117,11 +117,11 @@ class AppFrame extends JFrame {
     private class HomePanel extends JPanel {
         HomePanel() {       /** ホーム画面が作られるときに、見出し・旅行リスト・新規作成ボタンを組み立てる初期処理 */
             setLayout(new BorderLayout(0, 0)); setBorder(new EmptyBorder(0,0,0,0));    /** 画面を上下左右・中央に配置するレイアウト（間隔10px）にし、外周に16pxの余白を設ける */
-            setBackground(Color.decode("#FFCC66"));
+            setBackground(Color.decode("#FECC66"));
             JLabel title = new JLabel("旅行一覧"); title.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO",Font.BOLD, 40));    /** 「旅行一覧」の見出しを太字・22ptで作成し、画面の一番上（NORTH）に配置する */
             
             JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT)); header.setPreferredSize(new Dimension(0,80)); header.add(title); add(header, BorderLayout.NORTH);
-            header.setBackground(Color.decode("#ff8800"));
+            header.setBackground(Color.decode("#E77032"));
 
             JPanel list = new JPanel(); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));    /** 旅行項目を上から下へ縦一列（Y_AXIS）に並べるためのリスト用パネルを作成する */
             if (travels.isEmpty()) list.add(new JLabel("旅行がまだありません。右下の「＋ 新規旅行」から作成してください。"));    /** 登録済みの旅行が1件もない場合は、新規作成を案内するメッセージを表示する */
@@ -132,12 +132,12 @@ class AppFrame extends JFrame {
             });
             /** add(new JScrollPane(list), BorderLayout.CENTER); 旅行が増えてもスクロールできるようにリストをスクロール枠で包み、画面の中央（CENTER）に配置する */
             JScrollPane scroll = new JScrollPane(list); scroll.setBorder(new EmptyBorder(0,150,0,150)); add(scroll, BorderLayout.CENTER);
-            scroll.setBackground(Color.decode("#FFCC66"));
+            scroll.setBackground(Color.decode("#FECC66"));
             JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bottom.add(button("＋ 新規作成", this::createTravel));    /** 右寄せのフッターパネルを作り、「＋ 新規旅行」ボタンを載せて画面の一番下（SOUTH）に配置する */
             bottom.setOpaque(false);
 
             JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT)); footer.setPreferredSize(new Dimension(0,80)); footer.add(bottom); add(footer, BorderLayout.SOUTH);
-            footer.setBackground(Color.decode("#ff8800"));
+            footer.setBackground(Color.decode("#E77032"));
         }
         /**【担当】清川 ここまで */
 
@@ -227,47 +227,111 @@ class AppFrame extends JFrame {
     
     /**【担当】森田*/
         DiaryPanel() {
-            setLayout(new BorderLayout(10,10));  /**パネル全体のレイアウトをBorderLayout(10,10)で上下左右中央配置、縦横の余白を各10pxに設定*/
-            setBorder(new EmptyBorder(16,16,16,16));  /**パネル外周に上下左右16pxの余白を設ける*/
+            setLayout(new BorderLayout(0,0));  /**パネル全体のレイアウトをBorderLayout(10,10)で上下左右中央配置、縦横の余白を各10pxに設定*/
+            setBorder(new EmptyBorder(0,0,0,0));  /**パネル外周に上下左右16pxの余白を設ける*/
+            setBackground(Color.decode("#FECC66"));
+
             originalText = selectedSchedule.diary.text;  /*既存日記テキストを初期値として保存する*/
             originalImage = selectedSchedule.diary.imageFileName;  /**現在選択されているselectedScheduleから日記本文と写真ファイル名を取得*/ 
             workingImage = originalImage;  /**元の写真ファイル名を、編集中の写真ファイル名を管理する workingImage にコピー*/
+            
+            
+
             JPanel top = new JPanel(new BorderLayout());
+            top.setOpaque(false);  /** ヘッダーの濃いオレンジ色が透けるようにする */
             top.add(button("戻る", this::goBack), BorderLayout.WEST);  /**top.add()で画面上部の右側に戻るボタンを配置。this::gobackは「戻る」ボタンが押されたときにgoback()メソッドを実行するという意味。BorderLayout.WESTで左側に配置する*/
             JLabel title = new JLabel(selectedSchedule.title, SwingConstants.CENTER);  /**現在選択しているタイトルを中央に表示する*/
-            title.setFont(title.getFont().deriveFont(Font.BOLD,20f));   /**タイトルの文字を太字、20ポイントに設定。
+            title.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO", Font.BOLD, 40));   /**タイトルの文字を太字、20ポイントに設定。
             /**title.getFont()：現在のフォントを取得*/
             /**deriveFont()：フォントの設定を変更*/
             /**Font.BOLD：太字*/
             /**20f：文字サイズ20ポイント*/
             top.add(title, BorderLayout.CENTER);  /**作成したタイトルラベルを、上部パネルの中央に配置*/
             top.add(button("保存", this::saveDiary), BorderLayout.EAST);  /**上部パネルの右側に「保存」ボタンを配置。ボタンが押されると、saveDiary() メソッドが実行されます。このメソッドでは、日記の本文と写真情報を保存。*/
-            add(top, BorderLayout.NORTH);  /**作成した上部パネルを、写真日記画面全体の上側に配置*/
+            
+            JPanel header = new JPanel(new BorderLayout());
+            header.setPreferredSize(new Dimension(0, 60));
+            header.setBackground(Color.decode("#E77032"));
+            header.add(top, BorderLayout.CENTER);
+            add(header, BorderLayout.NORTH);
+
+            JPanel centerWrapper = new JPanel(new BorderLayout());
+            centerWrapper.setOpaque(false);
+            centerWrapper.setBorder(new EmptyBorder(0, 150, 0, 150));
+            
+            JPanel centerCard = new JPanel(new BorderLayout(16, 16));
+            centerCard.setBackground(Color.WHITE);
+            centerCard.setBorder(new EmptyBorder(20, 24, 20, 24));
+
+              /**作成した上部パネルを、写真日記画面全体の上側に配置*/
             imageLabel.setPreferredSize(new Dimension(420,300));  /**写真を表示する imageLabel の希望サイズを設定*/
             /**横幅：420ピクセル、縦幅：300ピクセル*/
-            imageLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY)); /**写真表示エリアの周囲に灰色の枠線を付ける*/
+            imageLabel.setOpaque(true);
+            imageLabel.setBackground(Color.decode("#EAEAEA"));  /** 画像のような薄いグレー */
+            imageLabel.setForeground(Color.WHITE);
+            imageLabel.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO", Font.BOLD, 32));
+            imageLabel.setBorder(null); /**写真表示エリアの周囲に灰色の枠線を付ける*/
             /**BorderFactory.createLineBorder()：枠線を作成,Color.GRAY：灰色を指定*/
             refreshImage();  /**写真表示を更新するための refreshImage() メソッドを実行。写真が登録されている場合は写真を表示。写真がない場合は「写真なし」と表示*/
-            JPanel photo = new JPanel(new BorderLayout(5,5));  /**写真表示エリアと写真操作ボタンをまとめるためのパネルを作成します。BorderLayout(5,5) によって、部品間に縦横5ピクセルの間隔を設定*/
-            photo.add(imageLabel, BorderLayout.CENTER);  /**写真表示用の imageLabel を、写真パネルの中央に配置*/
-            JPanel imageButtons = new JPanel();  /**写真を選択・削除するボタンをまとめるためのパネルを作成*/
-            /**JPanel の標準レイアウトは FlowLayout なので、追加したボタンは基本的に横並びになる*/
-            imageButtons.add(button("＋ 写真を選択", this::chooseImage));  /**「＋ 写真を選択」ボタンを作成して、ボタン用パネルに追加。クリックすると chooseImage() メソッドが実行される*/
-            imageButtons.add(button("× 写真を削除", this::removeImage));  /**「× 写真を削除」ボタンを作成して追加。クリックすると removeImage() メソッドされる*/
-            photo.add(imageButtons, BorderLayout.SOUTH);  /**写真操作ボタンをまとめたパネルを、写真表示エリアの下側に配置*/
+              /**写真表示エリアと写真操作ボタンをまとめるためのパネルを作成します。BorderLayout(5,5) によって、部品間に縦横5ピクセルの間隔を設定*/
+            
+            JButton deleteBtn = button("×", this::removeImage);
+            deleteBtn.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO", Font.BOLD, 18));
+            deleteBtn.setForeground(Color.GRAY);
+            deleteBtn.setContentAreaFilled(false);
+            deleteBtn.setBorderPainted(false);
+            deleteBtn.setFocusPainted(false);
+
+            JButton addBtn = button("＋", this::chooseImage);
+            addBtn.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO", Font.BOLD, 18));
+            addBtn.setForeground(Color.GRAY);
+            addBtn.setContentAreaFilled(false);
+            addBtn.setBorderPainted(false);
+            addBtn.setFocusPainted(false);
+        
+            JPanel photoTopRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+            photoTopRow.setOpaque(false);
+            photoTopRow.add(deleteBtn);
+
+            JPanel photoBottomRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+            photoBottomRow.setOpaque(false);
+            photoBottomRow.add(addBtn);
+
+            JPanel photo = new JPanel(new BorderLayout());
+            photo.setBackground(Color.decode("#EAEAEA"));
+            photo.add(photoTopRow, BorderLayout.NORTH);
+            photo.add(imageLabel, BorderLayout.CENTER);
+            photo.add(photoBottomRow, BorderLayout.SOUTH);
+
             textArea.setText(originalText); /**日記の文章入力欄に、保存されている元の日記本文を表示*/
             textArea.setLineWrap(true);  /**文章が入力欄の横幅を超えた場合、自動的に折り返すように設定*/
             textArea.setWrapStyleWord(true);  /**文章を折り返すとき、可能な場合は単語の区切りを考慮して折り返すように設定*/
-            textArea.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));  /**日記本文のフォントを設定*/
+            textArea.setFont(new Font("HG丸ｺﾞｼｯｸM-PRO", Font.PLAIN, 14));  /**日記本文のフォントを設定*/
             /**Font.SANS_SERIF：ゴシック系のフォント,Font.PLAIN：通常の太さ,14：文字サイズ14ポイント*/
             textArea.setBorder(new EmptyBorder(8,8,8,8));  /**文章入力欄の上下左右に8ピクセルの余白を設定*/
-            JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, photo, new JScrollPane(textArea)); 
+            
+            JPanel content = new JPanel(new GridLayout(1, 2, 16, 0));
+            content.setOpaque(false);
+            content.add(photo);
+            content.add(new JScrollPane(textArea));  /** 通常のJScrollPaneでそのまま追加 */
+            centerCard.add(content, BorderLayout.CENTER);
+
+            centerWrapper.add(centerCard, BorderLayout.CENTER);
+            add(centerWrapper, BorderLayout.CENTER);
+
             /**写真表示エリアと文章入力欄を左右に分割して表示するための JSplitPane を作成*/
             /**JSplitPane：画面を分割する部品,HORIZONTAL_SPLIT：左右に分割,photo：左側に写真を表示,new JScrollPane(textArea)：右側にスクロール可能な文章入力欄を表示*/
-            split.setResizeWeight(0.52);  /**画面サイズが変更されたとき、増減した幅を左右にどのような割合で配分するかを設定*/
+             /**画面サイズが変更されたとき、増減した幅を左右にどのような割合で配分するかを設定*/
             /**0.52 は、サイズ変更による増減分の約52％を左側に割り当てる。左側の初期幅を52％に設定する命令ではない*/
-            add(split, BorderLayout.CENTER);  /**写真と文章を左右に分割した部品を、写真日記画面の中央に配置*/
-            add(new JLabel(selectedSchedule.dateTime.format(DATE_TIME) + "　場所: " + selectedSchedule.place), BorderLayout.SOUTH);  /**写真日記画面の下部に、旅行予定の日時と場所を表示*/
+            
+            
+            JPanel footer = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            footer.setPreferredSize(new Dimension(0, 60));
+            footer.setBackground(Color.decode("#E77032"));
+            footer.add(new JLabel(selectedSchedule.dateTime.format(DATE_TIME) + " 場所: " + selectedSchedule.place));
+            add(footer, BorderLayout.SOUTH);
+            /**写真日記画面の下部に、旅行予定の日時と場所を表示*/
+            
             /**selectedSchedule.dateTime：旅行予定の日時*/
             /**.format(DATE_TIME)：指定された形式で日時を文字列に変換*/
             /**"　場所: "：場所という文字を追加*/
